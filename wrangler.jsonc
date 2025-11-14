@@ -7,9 +7,18 @@
 	"name": "flutter-bike-api",
 	"main": "src/index.ts",
 	"compatibility_date": "2025-11-13",
+	"compatibility_flags": ["nodejs_compat"],
 	"observability": {
 		"enabled": true
-	}
+	},
+
+	"r2_buckets": [
+		{
+			"binding": "BIKE_IMAGES",
+			"bucket_name": "flutter-bikeshop-bucket",
+			"preview_bucket_name": "flutter-bike-images-dev"
+		}
+	]
 	/**
 	 * Smart Placement
 	 * Docs: https://developers.cloudflare.com/workers/configuration/smart-placement/#smart-placement
