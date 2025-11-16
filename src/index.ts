@@ -54,6 +54,28 @@ app.get('/file', async (req, res) => {
 		}
 	}
 });
+
+app.delete('/file', async (req, res) => {
+	try {
+		const keyParam = req.query.key;
+		if (!keyParam) {
+			return res.status(400).json({ error: 'Missing query param "key"' });
+		}
+
+		// key is something like "bikes/<uuid>"
+		const key = String(keyParam);
+
+		const bucket = env.BIKE_IMAGES;
+		await bucket.delete(key);
+
+		res.status(204).send();
+	} catch (err) {
+		console.error('Error deleting from R2', err);
+		if (!res.headersSent) {
+			res.status(500).send('Error deleting file');
+		}
+	}
+});
 app.listen(3000);
 
 // Wrap the server with Cloudflare’s Node handler
@@ -64,7 +86,7 @@ export default {
 		const url = new URL(request.url);
 
 		// ---- MULTIPART UPLOAD HANDLED BY WORKER, NOT EXPRESS ----
-		if (request.method === 'POST' && url.pathname === '/bikes') {
+		if (request.method === 'POST' && url.pathname === '/upload') {
 			const contentType = request.headers.get('content-type') || '';
 			if (!contentType.includes('multipart/form-data')) {
 				return new Response(JSON.stringify({ error: 'Expected multipart/form-data with a "file" field' }), {
@@ -96,10 +118,7 @@ export default {
 
 			return new Response(
 				JSON.stringify({
-					id,
 					key,
-					originalName: fileObj.name,
-					url: `/bikes/${id}`, // you can later implement GET /bikes/:id
 				}),
 				{ status: 201, headers: { 'Content-Type': 'application/json' } }
 			);
